@@ -701,11 +701,17 @@ DataVector<T>& operator*=(DataVector<T>& vec, S a) {
  * @return @c *this
  */
 template<typename T, typename S>
-DataVector<T>& operator/=(DataVector<T>& vec, S a) {
-    auto ia = 1. / a;
+typename std::enable_if<std::is_integral<T>::value && std::is_integral<S>::value, DataVector<T>&>::type
+operator/=(DataVector<T>& vec, S a) {
     for (std::size_t i = 0; i < vec.size(); ++i)
-        vec[i] *= ia;
+        vec[i] /= a;
     return vec;
+}
+
+template<typename T, typename S>
+typename std::enable_if<!std::is_integral<T>::value || !std::is_integral<S>::value, DataVector<T>&>::type
+operator/=(DataVector<T>& vec, S a) {
+    return vec *= 1. / a;
 }
 
 /** \relates DataVector
