@@ -171,7 +171,11 @@ class PLASK_API RegularAxis: public MeshAxis {
      * @return position pos for which abs(*pos-to_find) is minimal
      */
     native_const_iterator findNearest(double to_find) const {
-        return find_nearest_using_lower_bound(begin(), end(), to_find, find(to_find));
+        auto bound = find(to_find);
+        if (bound == begin()) return bound;
+        if (bound == end()) return bound - 1;
+        const auto previous = bound - 1;
+        return std::abs(*previous - to_find) <= std::abs(*bound - to_find) ? previous : bound;
     }
 
     /**
