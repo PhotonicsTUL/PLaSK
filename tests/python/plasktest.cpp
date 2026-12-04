@@ -83,6 +83,11 @@ std::string materialTypeId(plask::shared_ptr<plask::Material> material) {
     return typeid(*material.get()).name();
 }
 
+template <typename Tensor>
+std::vector<Tensor> tensorList(const std::vector<Tensor>& values) {
+    return values;
+}
+
 plask::Tensor3<plask::dcomplex> EpsTensor(plask::shared_ptr<plask::Material> material) {
     return material->Eps(1000., 300.);
 }
@@ -275,6 +280,8 @@ BOOST_PYTHON_MODULE(plasktest)
 
     py::def("material_typeid", &materialTypeId);
 
+    py::def("tensor2_list", &tensorList<plask::Tensor2<double>>);
+    py::def("tensor3_list", &tensorList<plask::Tensor3<double>>);
     py::def("Eps", &EpsTensor);
 
     py::def("compareMaterials", &compareMaterials);

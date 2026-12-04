@@ -169,10 +169,12 @@ namespace detail {
             confirm_array<T>(arr, self, dtype, copy);
             return py::object(py::handle<>(arr));
         }
-        py::object list__array__(py::object self, py::object dtype, py::object copy) {
+        static py::object list__array__(py::object self, py::object dtype, py::object copy) {
             std::vector<Tensor<2, T>>* list = py::extract<std::vector<Tensor<2, T>>*>(self);
-            npy_intp dims[] = {(npy_int)list->size(), 2};
-            PyObject* arr = PyArray_SimpleNewFromData(2, dims, detail::typenum<T>(), (void*)(&(*list)[0].c00));
+            npy_intp dims[] = {static_cast<npy_intp>(list->size()), 2};
+            PyObject* arr = list->empty()
+                ? PyArray_SimpleNew(2, dims, detail::typenum<T>())
+                : PyArray_SimpleNewFromData(2, dims, detail::typenum<T>(), &list->front().c00);
             if (arr == nullptr) throw plask::CriticalException(u8"cannot create array from tensor list");
             confirm_array<T>(arr, self, dtype, copy);
             return py::object(py::handle<>(arr));
@@ -209,10 +211,12 @@ namespace detail {
             confirm_array<T>(arr, self, dtype, copy);
             return py::object(py::handle<>(arr));
         }
-        py::object list__array__(py::object self, py::object dtype, py::object copy) {
-            std::vector<Tensor<2, T>>* list = py::extract<std::vector<Tensor<2, T>>*>(self);
-            npy_intp dims[] = {(npy_int)list->size(), 3, 3};
-            PyObject* arr = PyArray_SimpleNewFromData(3, dims, detail::typenum<T>(), (void*)(&(*list)[0].c00));
+        static py::object list__array__(py::object self, py::object dtype, py::object copy) {
+            std::vector<Tensor<3, T>>* list = py::extract<std::vector<Tensor<3, T>>*>(self);
+            npy_intp dims[] = {static_cast<npy_intp>(list->size()), 3, 3};
+            PyObject* arr = list->empty()
+                ? PyArray_SimpleNew(3, dims, detail::typenum<T>())
+                : PyArray_SimpleNewFromData(3, dims, detail::typenum<T>(), &list->front().c00);
             if (arr == nullptr) throw plask::CriticalException(u8"cannot create array from tensor list");
             confirm_array<T>(arr, self, dtype, copy);
             return py::object(py::handle<>(arr));
