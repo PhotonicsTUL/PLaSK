@@ -383,18 +383,23 @@ template <typename T> struct Tensor3 {
      * \return squared tensor
      */
     Tensor3<T> pow(int n) const {
-        if (n < 0) {
-            return inv().pow(-n);
-        } else if (n == 0) {
+        if (n < 0)
+            return inv().powUnsigned(static_cast<unsigned>(-(n + 1)) + 1u);
+        return powUnsigned(static_cast<unsigned>(n));
+    }
+
+  private:
+    Tensor3<T> powUnsigned(unsigned n) const {
+        if (n == 0) {
             return Tensor3<T>(1.);
         } else if (n == 1) {
             return *this;
         } else if (n == 2) {
             return sqr();
         } else if (n % 2 == 0) {
-            return sqr().pow(n / 2);
+            return sqr().powUnsigned(n / 2);
         } else {
-            Tensor3<T> a = sqr().pow(n / 2), b(*this);
+            Tensor3<T> a = sqr().powUnsigned(n / 2), b(*this);
             return Tensor3<T>(a.c00 * b.c00 + a.c01 * b.c10 + a.c02 * b.c20,  // c00
                               a.c10 * b.c01 + a.c11 * b.c11 + a.c12 * b.c21,  // c11
                               a.c20 * b.c02 + a.c21 * b.c12 + a.c22 * b.c22,  // c22
@@ -408,6 +413,7 @@ template <typename T> struct Tensor3 {
         }
     }
 
+  public:
     // /**
     //  * Square root of each component of tensor
     //  * \return squared tensor
