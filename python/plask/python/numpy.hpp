@@ -22,8 +22,9 @@
 #include "ptr.hpp"
 
 #if NPY_API_VERSION < 0x00000007
-inline static void PyArray_SetBaseObject(PyArrayObject* arr, PyObject* obj) {
+inline static int PyArray_SetBaseObject(PyArrayObject* arr, PyObject* obj) {
     PyArray_BASE(arr) = obj;
+    return 0;
 }
 #endif
 
@@ -59,17 +60,21 @@ namespace detail {
  */
 template <typename T>
 inline void confirm_array(PyObject*& arr, const py::object& self, const py::object& dtype, const py::object& copy) {
+    PyHandle<PyArrayObject> original(reinterpret_cast<PyArrayObject*>(arr));
     PyHandle<PyArray_Descr> descr;
-    if(!dtype.is_none() && PyArray_DescrConverter(dtype.ptr(), &descr.ref()) && descr->type_num != detail::typenum<T>()) {
-        PyHandle<PyArrayObject> oarr = reinterpret_cast<PyArrayObject*>(arr);
-        arr = PyArray_CastToType(oarr, descr, 1);
-        if (arr == nullptr) throw TypeError(u8"cannot convert array to required dtype");
+    if (!dtype.is_none() && !PyArray_DescrConverter(dtype.ptr(), &descr.ref()))
+        py::throw_error_already_set();
+
+    if (descr && descr->type_num != detail::typenum<T>()) {
+        arr = PyArray_CastToType(original, descr.release(), 1);
+        if (arr == nullptr) py::throw_error_already_set();
     } else if (!copy.is_none() && py::extract<bool>(copy)()) {
-        arr = PyArray_FromArray(reinterpret_cast<PyArrayObject*>(arr), descr, NPY_ARRAY_ENSURECOPY);
-        if (arr == nullptr) throw plask::CriticalException(u8"cannot copy array");
+        arr = PyArray_FromArray(original, descr.release(), NPY_ARRAY_ENSURECOPY);
+        if (arr == nullptr) py::throw_error_already_set();
     } else {
-        py::incref(self.ptr());
-        PyArray_SetBaseObject((PyArrayObject*)arr, self.ptr()); // Make sure the data vector stays alive as long as the array
+        Py_INCREF(self.ptr());
+        if (PyArray_SetBaseObject(original, self.ptr()) < 0) py::throw_error_already_set();
+        original.release();
     }
 }
 
