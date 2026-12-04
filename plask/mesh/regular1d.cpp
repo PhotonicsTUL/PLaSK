@@ -32,14 +32,44 @@ void RegularAxis::reset(double first, double last, std::size_t points_count) {
     if (resized) fireResized(); else fireChanged();
 }
 
+namespace {
+
+template <typename BeforeBound>
+std::size_t findRegularBound(const RegularAxis& axis, double point, bool upper, BeforeBound before_bound) {
+    const std::size_t size = axis.size();
+    if (size == 0) return 0;
+    if (size == 1 || axis.step() == 0.) return before_bound(axis.first()) ? size : 0;
+
+    const double position = (point - axis.first()) / axis.step();
+    const double estimate = upper ? std::floor(position) + 1. : std::ceil(position);
+    std::size_t index = 0;
+    if (estimate >= double(size))
+        index = size;
+    else if (estimate > 0.)
+        index = static_cast<std::size_t>(estimate);
+
+    // Check the actual coordinates. Reversing the coordinate calculation can round to
+    // either side of an exact node, and several nodes can round to the same coordinate.
+    if ((index == 0 || before_bound(axis[index - 1])) &&
+        (index == size || !before_bound(axis[index])))
+        return index;
+    return std::partition_point(axis.begin(), axis.end(), before_bound) - axis.begin();
+}
+
+} // namespace
+
+std::size_t RegularAxis::findIndex(double to_find) const {
+    const bool increasing = _step >= 0.;
+    return findRegularBound(*this, to_find, false, [=](double node) {
+        return increasing ? node < to_find : node > to_find;
+    });
+}
+
 std::size_t RegularAxis::findUpIndex(double to_find) const {
-    const double index_before_cail = (to_find - lo) / _step;
-    if (index_before_cail < 0.0) return 0;
-    const double index_after_ceil = std::ceil(index_before_cail);
-    std::size_t index = std::size_t(index_after_ceil);
-    if (index_before_cail == index_after_ceil) ++index;
-    if (index > points_count) return points_count;
-    return index;
+    const bool increasing = _step >= 0.;
+    return findRegularBound(*this, to_find, true, [=](double node) {
+        return increasing ? !(to_find < node) : !(to_find > node);
+    });
 }
 
 void RegularAxis::writeXML(XMLElement &object) const {
