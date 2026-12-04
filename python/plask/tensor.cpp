@@ -441,22 +441,30 @@ static py::object new_tensor(py::tuple args, py::dict kwargs) {
 
     if (n == 0) {  // Extract components from kwargs
         n = nk;
-        py::object comp[9];
+        if (n != 2 && n != 3 && n != 4 && n != 6 && n != 9)
+            throw TypeError("wrong number of arguments");
 
+        py::object comp[9];
         py::stl_input_iterator<std::string> begin(kwargs.keys()), end;
         for (auto key = begin; key != end; ++key) {
             if (*key == "dtype") continue;
-            py::object val = kwargs[*key];
             try {
-                if (n == 2)
-                    comp[tensor_attr_indx<2>(*key)] = val;
-                else
-                    comp[tensor_attr_indx<3>(*key)] = val;
+                const auto index = n == 2 ? tensor_attr_indx<2>(*key) : tensor_attr_indx<3>(*key);
+                comp[index] = kwargs[*key];
             } catch (AttributeError&) {
-                throw TypeError(u8"wrong component name for {:d}D tensor if config.axes = '{}'", n, current_axes.str());
+                throw TypeError(u8"invalid tensor component '{}' for config.axes = '{}'", *key, current_axes.str());
             }
         }
-        for (int i = 0; i < n; i++) params.append(comp[i]);
+        // A six-component Hermitian tensor takes the three upper off-diagonal entries.
+        static const std::size_t hermitian_indices[] = {0, 4, 8, 1, 2, 5};
+        const auto* indices = n == 2 ? detail::tensor_indices<2>::idx
+                            : n == 6 ? hermitian_indices
+                                     : detail::tensor_indices<3>::idx;
+        for (int i = 0; i < n; ++i) {
+            const auto& component = comp[indices[i]];
+            if (component.is_none()) throw TypeError(u8"missing tensor component");
+            params.append(component);
+        }
 
     } else if (nk > 0) {
         throw TypeError(u8"components must be provided entirely in a list or by names");
