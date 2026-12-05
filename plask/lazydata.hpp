@@ -14,6 +14,8 @@
 #ifndef PLASK__LAZYDATA_H
 #define PLASK__LAZYDATA_H
 
+#include <atomic>
+
 #include "data.hpp"
 #include "parallel.hpp"
 #include "utils/openmp.hpp"
@@ -57,14 +59,18 @@ struct LazyDataImpl {
     virtual DataVector<const T> getAll() const {
         DataVector<T> res(this->size());
         std::exception_ptr error;
+        std::atomic<bool> failed{false};
         PLASK_OMP_PARALLEL_FOR
         for (openmp_size_t i = 0; i < res.size(); ++i) {
-            if (error) continue;
+            if (failed.load(std::memory_order_relaxed)) continue;
             try {
                 res[i] = this->at(i);
             } catch(...) {
                 #pragma omp critical
-                error = std::current_exception();
+                {
+                    if (!error) error = std::current_exception();
+                    failed.store(true, std::memory_order_relaxed);
+                }
             }
         }
         if (error) std::rethrow_exception(error);
