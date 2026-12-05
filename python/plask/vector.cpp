@@ -238,11 +238,21 @@ template <typename T> struct LateralVecAttr {
 template <int dim, typename T> static Vec<dim, T> vector__floordiv__(const Vec<dim, T>& self, T f) {
     return self / f;
 }
-template <> Vec<2, double> vector__floordiv__(const Vec<2, double>& self, double f) {
-    return Vec<2, double>(int(self.c0 / f), int(self.c1 / f));
+static double floor_divide_component(double component, const py::object& divisor) {
+    py::object dividend(component);
+    py::object quotient(py::handle<>(PyNumber_FloorDivide(dividend.ptr(), divisor.ptr())));
+    return py::extract<double>(quotient);
 }
+
+template <> Vec<2, double> vector__floordiv__(const Vec<2, double>& self, double f) {
+    const py::object divisor(f);
+    return Vec<2, double>(floor_divide_component(self.c0, divisor), floor_divide_component(self.c1, divisor));
+}
+
 template <> Vec<3, double> vector__floordiv__(const Vec<3, double>& self, double f) {
-    return Vec<3, double>(int(self.c0 / f), int(self.c1 / f), int(self.c2 / f));
+    const py::object divisor(f);
+    return Vec<3, double>(floor_divide_component(self.c0, divisor), floor_divide_component(self.c1, divisor),
+                          floor_divide_component(self.c2, divisor));
 }
 template <> Vec<2, dcomplex> vector__floordiv__(const Vec<2, dcomplex>& self, dcomplex f) {
     throw TypeError(u8"unsupported operand type(s) for //");
