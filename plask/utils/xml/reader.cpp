@@ -156,7 +156,8 @@ XMLReader::XMLReader(XMLReader &&to_move)
       stringInterpreter(std::move(to_move.stringInterpreter)),
       check_if_all_attributes_were_read(to_move.check_if_all_attributes_were_read)
 {
-    to_move.parser = 0;
+    if (parser) XML_SetUserData(parser, this);
+    to_move.parser = nullptr;
 }
 
 XMLReader &XMLReader::operator=(XMLReader &&to_move)
@@ -175,6 +176,8 @@ void XMLReader::swap(XMLReader &to_swap)
     std::swap(source, to_swap.source);
     std::swap(states, to_swap.states);
     std::swap(parser, to_swap.parser);
+    if (parser) XML_SetUserData(parser, this);
+    if (to_swap.parser) XML_SetUserData(to_swap.parser, &to_swap);
     std::swap(path, to_swap.path);
     std::swap(read_attributes, to_swap.read_attributes);
     std::swap(stringInterpreter, to_swap.stringInterpreter);
