@@ -1,0 +1,26 @@
+name: Notify Buildbot
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    name: Send push to Buildbot
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out notifier
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Forward signed push event
+        env:
+          GH_API_TOKEN: ${{ github.token }}
+          BUILDBOT_WEBHOOK_SECRET: ${{ secrets.BUILDBOT_WEBHOOK_SECRET }}
+          BUILDBOT_HOOK_URL: https://buildbot.plask.app/change_hook/github
+        run: python3 .github/scripts/notify_buildbot.py
