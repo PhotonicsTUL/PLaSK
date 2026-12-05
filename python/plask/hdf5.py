@@ -82,7 +82,7 @@ def save_field(field, file, path='', mode='a', compress=None):
        You may save data retrieved from a provider to file as follows:
 
        >>> data = my_solver.outMyData(my_mesh)
-       >>> save_field('myfile.h5', data, 'mygroup/mydata', 'a')
+       >>> save_field(data, 'myfile.h5', 'mygroup/mydata', 'a')
 
        In another PLaSK session, you may retrieve this data and plot it
        or provide to some receiver:
@@ -169,7 +169,7 @@ def load_field(file, path='/'):
        You may save data retrieved from a provider to file as follows:
 
        >>> data = my_solver.outMyData(my_mesh)
-       >>> save_field('myfile.h5', data, 'mygroup/mydata', 'a')
+       >>> save_field(data, 'myfile.h5', 'mygroup/mydata', 'a')
 
        In another PLaSK session, you may retrieve this data and plot it
        or provide to some receiver:
