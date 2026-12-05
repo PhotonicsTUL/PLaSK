@@ -191,9 +191,10 @@ template <typename T> struct VectorFromSequence {
         void* storage = ((boost::python::converter::rvalue_from_python_storage<std::vector<T>>*)data)->storage.bytes;
         auto seq = py::object(py::handle<>(py::borrowed(obj)));
         py::stl_input_iterator<T> begin(seq), end;
-        std::vector<T>* result = new (storage) std::vector<T>();
-        result->reserve(py::len(seq));
-        for (auto iter = begin; iter != end; ++iter) result->push_back(*iter);
+        std::vector<T> result;
+        result.reserve(py::len(seq));
+        for (auto iter = begin; iter != end; ++iter) result.push_back(*iter);
+        new (storage) std::vector<T>(std::move(result));
         data->convertible = storage;
     }
 };
