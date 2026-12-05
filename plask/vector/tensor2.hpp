@@ -224,13 +224,8 @@ template <typename T> struct Tensor2 {
     //     return *this;
     // }
 
-    // /**
-    //  * Square root of each component of tensor
-    //  * \return squared tensor
-    //  */
-    // Tensor2<T> sqrt() const {
-    //     return Tensor2<T>(std::sqrt(c00), std::sqrt(c11));
-    // }
+    /** Return the square root of each diagonal component. */
+    Tensor2<T> sqrt() const { return Tensor2<T>(std::sqrt(c00), std::sqrt(c11)); }
 
     // /**
     //  * Square root of each component of tensor in place
