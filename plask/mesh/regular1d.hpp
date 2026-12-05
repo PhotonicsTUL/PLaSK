@@ -137,9 +137,7 @@ class PLASK_API RegularAxis: public MeshAxis {
         fireResized();
     }
 
-    std::size_t findIndex(double to_find) const override {
-        return clamp(std::ptrdiff_t(std::ceil((to_find - lo) / _step)), std::ptrdiff_t(0), std::ptrdiff_t(points_count));
-    }
+    std::size_t findIndex(double to_find) const override;
 
     /**
      * Find position where @p to_find point could be inserted.
