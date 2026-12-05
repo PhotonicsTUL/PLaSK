@@ -949,20 +949,21 @@ template <typename FieldT> struct EffectiveFrequencyCyl::FieldDataEfficient : pu
 
 PLASK_OMP_PARALLEL
         {
-#pragma omp for nowait
+#pragma omp for
             for (int idr = 0; idr < int(rect_mesh->axis[0]->size());
                  ++idr) {  // idr can't be size_t since MSVC does not support omp newer than 2
-                if (error) continue;
-                double r = rect_mesh->axis[0]->at(idr);
-                if (r < 0.) r = -r;
                 try {
-                    valr[idr] = solver->modes[num].rField(r);
+                    const double r = rect_mesh->axis[0]->at(idr);
+                    valr[idr] = solver->modes[num].rField(std::abs(r));
                 } catch (...) {
 #pragma omp critical
-                    error = std::current_exception();
+                    {
+                        if (!error) error = std::current_exception();
+                    }
                 }
             }
 
+            // All threads must make the same decision before the second worksharing loop.
             if (!error) {
 #pragma omp for
                 for (int idz = 0; idz < int(rect_mesh->axis[1]->size());
