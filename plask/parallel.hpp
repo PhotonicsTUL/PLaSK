@@ -111,7 +111,7 @@ class OmpLockGuard {
     OmpLockState* state;
 
   public:
-    OmpLockGuard() : lock(nullptr) {}
+    OmpLockGuard() : lock(nullptr), state(nullptr) {}
 
     /**
      * Lock the lock.
@@ -120,10 +120,13 @@ class OmpLockGuard {
     OmpLockGuard(OmpLock& lock) : lock(&lock) { state = lock.lock(); }
 
     /// Move the lock
-    OmpLockGuard(OmpLockGuard&& orig) : lock(orig.lock) { orig.lock = nullptr; };
+    OmpLockGuard(OmpLockGuard&& orig) noexcept : lock(orig.lock), state(orig.state) {
+        orig.lock = nullptr;
+    }
 
     /// Move the lock
     OmpLockGuard& operator=(OmpLockGuard&& orig) {
+        if (this == &orig) return *this;
         if (lock) lock->unlock(state);
         lock = orig.lock;
         state = orig.state;
