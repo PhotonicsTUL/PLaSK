@@ -17,6 +17,7 @@
 
 #define PY_ARRAY_UNIQUE_SYMBOL PLASK_ARRAY_API
 
+#include "python/util/omp_env.hpp"
 #include "python/globals.hpp"
 #include "python/manager.hpp"
 #include "python/numpy.hpp"
@@ -91,11 +92,7 @@ PLASK_PYTHON_API py::object py_eval(std::string string, py::object global, py::o
 
 #ifdef OPENMP_FOUND
 
-struct PythonOmpEnv : public OmpEnv {
-    PyThreadState* thread_state;
-    virtual void enable() { thread_state = PyEval_SaveThread(); };
-    virtual void disable() { PyEval_RestoreThread(thread_state); };
-} python_omp_env;
+PythonOmpEnv python_omp_env;
 
 #endif
 
