@@ -4,17 +4,17 @@
 XPL File Reference
 ******************
 
-:term:`XPL` files follow :term:`XML` specification. Thus all the general rules of creating correct XML files apply top XPL ones as well. Please refer to the external documentation for information on XML syntax and grammar [#XML-tutorials]_. Details specific to XPL are covered in this chapter.
+:term:`XPL` files follow the :term:`XML` specification. General XML syntax rules therefore apply to XPL files as well. Please refer to the external documentation for information on XML syntax and grammar [#XML-tutorials]_. Details specific to XPL are covered in this chapter.
 
-First of all each XML document must have a parent tag. In XPL files such tag is named:
+Every XPL document has a single root element:
 
 .. xml:tag:: <plask>
 
-Thus, the all information in the data file are content of this tag and have to be located between ``<plask>`` and ``</plask>`` tags. Inside there are several sections that can be included in the XPL file: :xml:tag:`<defines>`, :xml:tag:`<materials>`, :xml:tag:`<geometry>`, :xml:tag:`<grids>`, :xml:tag:`<solvers>`, :xml:tag:`<connects>`, and :xml:tag:`<script>`. Each of them is optional, however, if present, they must be specified in the order shown in the previous sentence. Formal specification of each section is presented below.
+All input sections must be enclosed between ``<plask>`` and ``</plask>`` tags. Inside there are several sections that can be included in the XPL file: :xml:tag:`<defines>`, :xml:tag:`<materials>`, :xml:tag:`<geometry>`, :xml:tag:`<grids>`, :xml:tag:`<solvers>`, :xml:tag:`<connects>`, and :xml:tag:`<script>`. All sections are optional, but those present must appear in this order. Formal specification of each section is presented below.
 
-Instead of the section content, it is possible to use it as a single tag with the attribute ``external``, which has a name of some XPL file as its value. In such a case, the content of the relevant section is read from this external file.
+A section can instead use the ``external`` attribute to refer to another XPL file. In that case, PLaSK reads that section's content from the specified file.
 
-``<plask>`` section can take an optional attribute ``loglevel``, which value is the name of any valid log level. Any log message with its priority lower than the specified value will not be printed by the logging system. The default value is ``"detail"``.
+The root ``<plask>`` element accepts an optional ``loglevel`` attribute to control the verbosity of log messages. The default level is ``"detail"``.
 
 .. toctree::
 
@@ -28,4 +28,4 @@ Instead of the section content, it is possible to use it as a single tag with th
 
 .. rubric:: Footnotes
 
-.. [#XML-tutorials] Good resources are http://www.w3.org/TR/REC-xml/, http://en.wikipedia.org/wiki/XML, and http://www.w3schools.com/xml/.
+.. [#XML-tutorials] Good resources are https://www.w3.org/TR/xml/.

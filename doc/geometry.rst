@@ -6,7 +6,7 @@ Geometry Specification
 
 .. _sec-geometry-xpl:
 
-The whole definition of the structure's geometry is based on the geometry tree. Every physical object is defined as a leaf of this tree. Below is a simple example of VCSEL two-dimensional cylindrical geometry in the xpl script form:
+A device geometry is represented by a tree. Physical objects form its leaves; containers and transformations organise them. Below is a simple example of VCSEL two-dimensional cylindrical geometry in XPL format:
 
 .. code-block:: xml
 
@@ -85,12 +85,12 @@ This geometry defines such a structure:
 
 
 
-| One can also define geometry directly in the program in the **Geometry** tag. First the type of the geometry must be chosen. There are three possibilities: a two-dimensional Cartesian geometry, a two-dimensional cylindrical geometry or a three-dimensional Cartesian geometry. For attributes of these geometries see section :ref:`sec-xpl-geometry-types`. **Name** is obligatory for further reference. More than one geometry can be specified.
+| The same geometry can be edited in the GUI using the **Geometry** tab. First the type of the geometry must be chosen. There are three possibilities: a two-dimensional Cartesian geometry, a two-dimensional cylindrical geometry or a three-dimensional Cartesian geometry. For attributes of these geometries see section :ref:`sec-xpl-geometry-types`. A geometry name is required when the geometry is referenced elsewhere. More than one geometry can be specified.
 
-Into newly defined geometry various items can be included (press **+** symbol in the top left corner of the program and select the **item** tag):
+A geometry may contain the following items (press **+** symbol in the top left corner of the program and select the **item** tag):
 
 
-1. **containers** are branches of the tree which include leafs. I.e. containers are boxes in which physical objects are placed. Containers are:
+1. **Containers** organise other geometry objects:
 
 	* *align*
 	
@@ -100,7 +100,7 @@ Into newly defined geometry various items can be included (press **+** symbol in
 	
 For their attributes see section :ref:`sec-xpl-geometry-2d-containers` or :ref:`sec-xpl-geometry-3d-containers`.
 
-2. **transforms** - transforms always contain a single geometry object (possibly a container) as their content and perform some transformation of this object. Transforms are: 
+2. **Transforms** contain one geometry object (which may itself be a container) and modify its placement or shape: 
 	
 	* *arrange*
 	
@@ -122,7 +122,7 @@ For their attributes see section :ref:`sec-xpl-geometry-2d-containers` or :ref:`
 	
 For their attributes see section :ref:`sec-xpl-geometry-2d-transforms` or :ref:`sec-xpl-geometry-3d-transforms`.
 
-3. **physical objects** which are the leafs of the whole geometry tree. Physical geometry objects are representing actual objects having defined shape, dimensions and material. One can define following physical objects for **two-dimensional** geometry:
+3. **Physical objects** form the leaves of the geometry tree and have defined shapes, dimensions, and materials. The following objects are available in **two-dimensional** geometry:
 
 ..
 
@@ -148,7 +148,7 @@ Each geometry object can have an optional name for further reference in computat
 
 After selecting the type of the physical object its dimensions and material must be defined. 
 
-To build a whole laser you just have to add physical object one on another (using **stack** container) or one beside the other (using **shelf** container).
+Use a **stack** to place objects vertically, or a **shelf** to place two-dimensional objects side by side.
 
 Specifying geometry in XPL file
 ===============================

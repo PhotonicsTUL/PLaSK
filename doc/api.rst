@@ -4,9 +4,9 @@
 PLaSK Python API
 ################
 
-PLaSK Python API consists of two parts. The first one is the :mod:`plask` module that, together with its submodules, contains all the core API that allows to define geometries, create meshes, manage materials, etc. The second one is a set of packages containing computational solvers in the separate binary libraries. Such separation enables loading only the minimal set of necessary binaries, effectively saving computer memory.
+The PLaSK Python API consists of two parts: the :mod:`plask` package and its submodules, which provide core geometry, mesh and material functionality; and separate packages exposing computational solvers implemented in binary libraries. This separation allows applications to load only the solver libraries they need.
 
-This section contains API reference manual of both these parts. Its content is automatically generated from the in-line Python documentation of all the referenced objects.
+This section provides the API reference for both parts, generated from their Python docstrings.
 
 .. toctree::
    :maxdepth: 3
