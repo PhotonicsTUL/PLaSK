@@ -164,48 +164,62 @@ Now we can perform the computations. We have already set the reference wavelengt
    mode_wavelength = efm.outWavelength(mode_number)
    mode_loss = efm.outLoss(mode_number)
    print_log(LOG_INFO,
-       "Threshold material gain is {:.0f}/cm with resonant wavelength {:.2f}nm"
-       .format(threshold_gain, mode_wavelength))
+       "Resonant wavelength: {:.2f} nm; modal loss: {:.3g} cm^-1"
+       .format(mode_wavelength, mode_loss))
 
 Having written the script, we may run it by pressing ``F5`` in the GUI. The program will compute the resonant wavelength of the fundamental mode of the VCSEL, together with the losses for that mode, and print them to the screen. The modal losses will have a positive value, which means that the mode is still below threshold. We will see below, how to find the proper threshold gain value. By now, you may try to extend this script with the plot of the light intensity, which can be obtained using the ``efm.outLightMagnitude`` provider. Consider this as a homework exercise, keeping in mind, that the first argument for this provider has to be the solution number (``mode_number`` in our case) and the second one, the target mesh (see :ref:`the first tutorial <sec-Thermo-electrical-modeling-of-simple-ee-laser>` for details).
 
-Searching for the threshold gain using Scipy
+Searching for the threshold gain using SciPy
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-We are now going to find the threshold gain of the simulated structure, which we define as the gain value in the provided ``StepProfile`` for which the material losses reach 0. This could be done by manually changing the gain value in the previous section until obtaining satisfyingly low losses, or writing an automated algorithm. But, naturally, there is better, simpler and faster solution — we may utilize the Brent root-finding algorithm from the ``scipy.optimize`` module [#module-scipy-optimize]_. The function we want to use from this module is named ``fsolve`` and it finds a root of a provided *f*\ (*x*) function starting from a given *x* value. You can read the function description in the *scipy* documentation at http://docs.scipy.org/doc/scipy-0.7.x/reference/generated/scipy.optimize.fsolve.html.
+The threshold material gain is the gain in the active region for which the
+calculated modal loss is zero. Define a function that sets the gain in the
+profile, finds the optical mode again, and returns its modal loss. Changing the
+gain invalidates the previously computed modes, so use the mode index returned
+by the new search.
 
-In order to perform the root search, we have to import the ``scipy.optimize`` module, using Python built-in command ``import``, and define a function (*f*\ (*x*)) that takes the gain value in the active region as it's argument (*x*) and returns the modal loss of the resonant mode (which must be 0 at the threshold i.e. *f*\ (*threshold gain*) = 0)
+.. code-block:: python
 
-   .. code-block:: python
-      import scipy.optimize
+   import scipy.optimize
 
-      def loss_on_gain(gain):
-          profile[GEO.gain_region] = gain
-          mode_number = efm.find_mode(981.)
-          return efm.outLoss(mode_number)
+   def loss_on_gain(gain):
+       profile[GEO.gain_region] = float(gain[0])
+       mode_number = efm.find_mode(981.)
+       return efm.outLoss(mode_number)
 
-You notice that first, we modify the gain profile in the *gain-region* geometry object and then recompute the resonant mode. Because of the gain modification, all the modes computed earlier are lost as they become obsolete with the new gain. However, the ``mode_number`` variable in the above function will always be set to the current, recently computed, mode number we are interested in. We use this information to retrieve the computed modal loss and return it as the result of the function.
+Call `scipy.optimize.fsolve <https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.fsolve.html>`_
+with an initial gain estimate of 2000 cm\ :sup:`-1`. This is a starting point,
+not a bracket. For this one-variable problem, the callback receives a
+one-element array, and the returned solution array contains one gain value.
+With ``full_output=True``, check the convergence flag before interpreting that
+value as a candidate threshold.
 
-Now we can provide ``loss_on_gain`` to the ``fsolve`` function, together with the gain value, which we expect to be near the threshold (2000/cm). The function has to be continuous on this interval and may contain exactly one root, otherwise an error might occur. Hence, we set the reference wavelength (which is always the necessary step) and run the root search as follows
+.. code-block:: python
 
-   .. code-block:: python
-      efm.lam0 = 980.
+   efm.lam0 = 980.
+   gain, _, status, message = scipy.optimize.fsolve(
+       loss_on_gain, [2000.], full_output=True)
+   if status != 1:
+       raise RuntimeError("Threshold search did not converge: " + message)
+   threshold_gain = float(gain[0])
 
-      threshold_gain = scipy.optimize.fsolve(loss_on_gain, 2000., xtol=0.1)[0]
+Convergence is not a bound on the modal-loss residual: ``xtol`` controls
+the relative change between successive iterates. Recompute the mode at the
+returned gain, report its wavelength and residual, and check that the
+absolute residual is small enough for the accuracy required by your simulation.
 
-The ``xtol`` argument allows us to set the desired solution's tolerance.
+.. code-block:: python
 
-When the ``fsolve`` function completes it returns a Python list with the found solutions (which in this case hase only one element), so the ``threshold_gain`` variable contains the value we were looking for. Now we just have to set the found threshold gain and run the optical calculations for the last time and print the final result to the log
+   profile[GEO.gain_region] = threshold_gain
+   mode_number = efm.find_mode(981.)
+   mode_wavelength = efm.outWavelength(mode_number)
+   mode_loss = efm.outLoss(mode_number)
+   print_log(LOG_INFO,
+       "Threshold material gain: {:.2f} cm^-1; wavelength: {:.2f} nm; "
+       "modal-loss residual: {:.3g} cm^-1"
+       .format(threshold_gain, mode_wavelength, mode_loss))
 
-   .. code-block:: python
-      profile[GEO.gain_region] = threshold_gain
-      mode_number = efm.find_mode(981.)
-      mode_wavelength = efm.outWavelength(mode_number)
-      print_log(LOG_INFO,
-          "Threshold material gain is {:.0f}/cm with resonant wavelength {:.2f}nm"
-          .format(threshold_gain, mode_wavelength))
-
-The complete Python script (with some clean-ups) for this tutorial is presented in the :ref:`listin <lis-listing-of-tutorial2>`. Feel free to expand it with the presentation of the light intensity for the found mode at the threshold.
+The complete Python script (with some clean-ups) for this tutorial is presented in the :ref:`listing <lis-listing-of-tutorial2>`. Feel free to expand it with the presentation of the light intensity for the found mode at the threshold.
 
 .. topic:: Python script in file :file:`tutorial2.xpl`.
 
@@ -237,7 +251,6 @@ You can download the complete file from this tutorial: :download:`tutorial2.xpl 
 
 .. rubric:: Footnotes
 .. [#material-parameters] In this tutorial, we perform only optical analysis, so the refractive index and absorption is all we need. Other parameters can be unspecified as they are never requested by optical solvers.
-.. [#module-scipy-optimize] In Python modules are some external libraries that extend its functionality. The ``sys`` module give access to many system function and objects.
 .. [#object-names] ``GEO.gain_region`` is an alternative way to access named geometry objects. It is equivalent to ``GEO["gain-region"]``. Such an attribute access is often shorter, however when you use it, you must replace any hyphens in the name (``-``) with the underscore (``_``).
 
 

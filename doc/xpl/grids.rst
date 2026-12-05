@@ -5,7 +5,7 @@ Section <grids>
 
 .. xml:tag:: <grids>
 
-In this section one can define computational meshes for use by solvers. It can be done by one of the two ways: either by specifying the mesh directly or, by creating a generator that will automatically construct the required mesh basing on the structure geometry when the calculations in the solver using particular generator are about to begin. Hence the two allowed tags in this section are ``<mesh>`` and ``<generator>``. The contents of these tags are determined by the particular mesh or generator type, while their attributes are always the same:
+This section defines computational meshes for solvers. A mesh can be specified explicitly, or a generator can construct it from the geometry when needed by a solver. Hence the two allowed tags in this section are ``<mesh>`` and ``<generator>``. The child elements depend on the mesh or generator type; the common attributes are described below:
 
 .. xml:tag:: <generator>
 
@@ -215,7 +215,7 @@ Possible <generator> contents for different types and methods
                :attr path: Path name, specifying particular instance of the object given in the object attribute.
                :attr at: If this attribute is present, a single refinement line is placed at the position specified in it (in the local object coordinates).
                :attr by: If this attribute is present, multiple refinement lines are placed dividing the object into a specified number of equal parts.
-               :attr every: If this attribute is present, multiple refinement lines are places at distance from each other specified in the attribute value.
+               :attr every: If this attribute is present, multiple refinement lines are placed at a distance from each other specified in the attribute value.
 
                Exactly one of ``at``, ``by``, or ``every`` attribute must be present.
 
@@ -295,7 +295,7 @@ Possible <generator> contents for different types and methods
 
          :attr by0: Number of parts each object is divided into along horizontal axis.
          :attr by1: Number of parts each object is divided into along vertical axis.
-         :attr by: Set values of ``by0`` and ``by1`` both at once. It this attribute is specified, no other ones are allowed.
+         :attr by: Set values of ``by0`` and ``by1`` both at once. If this attribute is specified, no other ones are allowed.
 
       .. xml:tag:: <postdiv/> [in rectangular2d, divide generator]
 
@@ -334,7 +334,7 @@ Possible <generator> contents for different types and methods
 
    .. xml:tag:: <spacing/> [in rectangular2d, regular generator]
 
-      :attr every: Approximate single element size along all axes (this is mutaally exclusive with all other attributes).
+      :attr every: Approximate single element size along all axes (this is mutually exclusive with all other attributes).
       :attr every0: Approximate single element size along horizontal axis.
       :attr every1: Approximate single element size along vertical axis.
 
