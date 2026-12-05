@@ -16,6 +16,8 @@
 
 #include "../numpy.hpp"
 
+#include <atomic>
+
 namespace plask { namespace python {
 
 PLASK_PYTHON_API extern bool ufunc_ignore_errors;
@@ -113,6 +115,7 @@ py::object PARALLEL_UFUNC(F f, py::object input, const char* name, const char* a
         npy_intp* innersizeptr = NpyIter_GetInnerLoopSizePtr(iter);
         char** dataptrarray = NpyIter_GetDataPtrArray(iter);
         std::exception_ptr error;
+        std::atomic<bool> failed{false};
 #ifndef _MSC_VER
 #    pragma omp parallel
 #endif
@@ -128,7 +131,7 @@ py::object PARALLEL_UFUNC(F f, py::object input, const char* name, const char* a
 #    pragma omp task firstprivate(src) firstprivate(dst)
 #endif
                     {
-                        if (!error) try {
+                        if (!failed.load(std::memory_order_relaxed)) try {
                                 *((OT*)dst) = f(*((IT*)src));
                             } catch (ComputationError err) {
                                 if (ufunc_ignore_errors) {
@@ -139,13 +142,19 @@ py::object PARALLEL_UFUNC(F f, py::object input, const char* name, const char* a
 #ifndef _MSC_VER
 #    pragma omp critical
 #endif
-                                    error = std::current_exception();
+                                    {
+                                        if (!error) error = std::current_exception();
+                                        failed.store(true, std::memory_order_relaxed);
+                                    }
                                 }
                             } catch (...) {
 #ifndef _MSC_VER
 #    pragma omp critical
 #endif
-                                error = std::current_exception();
+                                {
+                                    if (!error) error = std::current_exception();
+                                    failed.store(true, std::memory_order_relaxed);
+                                }
                             }
                     }
                 }
