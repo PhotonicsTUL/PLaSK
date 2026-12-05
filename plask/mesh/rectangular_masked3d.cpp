@@ -104,7 +104,7 @@ bool RectangularMaskedMesh3D::prepareInterpolation(const Vec<3> &point, Vec<3> &
         }
         index1_lo = index1_hi - 1;
         if (index2_lo > 0 && lo2 <= wrapped_point.c2 && wrapped_point.c2 < lo2+MIN_DISTANCE) index2_lo = index2_hi-2;
-        else if (index2_lo < fullMesh.axis[2]->size()-2 && hi2-MIN_DISTANCE < wrapped_point.c2 && wrapped_point.c2 <= hi1) index2_lo = index2_hi;
+        else if (index2_lo < fullMesh.axis[2]->size()-2 && hi2-MIN_DISTANCE < wrapped_point.c2 && wrapped_point.c2 <= hi2) index2_lo = index2_hi;
         else break;
     }
 
