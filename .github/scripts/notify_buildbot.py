@@ -116,10 +116,10 @@ def main():
 
     # Buildbot uses head_commit for skip-CI detection and for newly created refs.
     head_id = head.get("id") if head else payload.get("after")
-    payload["head_commit"] = next(
-        (commit for commit in enriched if commit["id"] == head_id),
-        enrich_commit(head or {"id": payload["after"]}, repo, token),
-    )
+    head_commit = next((commit for commit in enriched if commit["id"] == head_id), None)
+    if head_commit is None:
+        head_commit = enrich_commit(head or {"id": payload["after"]}, repo, token)
+    payload["head_commit"] = head_commit
 
     body = json.dumps(payload, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     signature = hmac.new(secret.encode("utf-8"), body, hashlib.sha1).hexdigest()
