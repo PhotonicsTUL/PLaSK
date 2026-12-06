@@ -3,11 +3,11 @@
 Thermo-Electrical Modeling of Simple Edge-Emitting Diode
 --------------------------------------------------------
 
-This tutorial presents basic usage of PLaSK. It shows how to define the basic geometry and how to perform computations using solvers. During the tutorial creation of all parts of the input file is described step-by-step, together with the discussion of it meaning. Before starting following the instructions described here, please make sure that PLaSK is installed correctly and create a separate working directory. We assume that you are able to launch the main binary as described in section :ref:`sec-Running-PLaSK`.
+This tutorial presents basic usage of PLaSK. It shows how to define the basic geometry and how to perform computations using solvers. During the tutorial creation of all parts of the input file is described step-by-step, with an explanation of what each part means. Before starting following the instructions described here, please make sure that PLaSK is installed correctly and create a separate working directory. We assume that you are able to launch the main binary as described in section :ref:`sec-Running-PLaSK`.
 
 In general, PLaSK uses :term:`XML` as a format of its input files. By default they have standard extension ``.xpl`` (which you may consider as a shortcut from "**X**\ ML in **PL**\ aSK"). They contain definition of custom materials, analyzed structure geometry, configuration of the computational solvers and a Python script defining the step-by-step operations to perform during computations [#run-py-file]_.
 
-In  this tutorial you will create your first PLaSK input file :file:`tutorial1.xpl`. This is a text file with the description of your structure and your whole simulation. You may edit it with your favorite text editor, however, it is much more convenient to use the provided :term:`graphical user interface <GUI>` program ``plaskgui``. It allows to graphically construct your structure, but it also allows to write XML code directly. In this tutorial we will cover both options.
+In this tutorial you will create your first PLaSK input file :file:`tutorial1.xpl`. This is a text file with the description of your structure and your whole simulation. You may edit it with your favorite text editor, however, it is much more convenient to use the provided :term:`graphical user interface <GUI>` program ``plaskgui``. It allows to graphically construct your structure, but it also allows to write XML code directly. In this tutorial we will cover both options.
 
 Let us start. Open *PLaSK GUI* program. You see the program window with empty file. In the top you have several tabs that allow to edit various sections of the file. By default the program opens on the *Geometry* tab, where you describe your structure. This is the section we want to edit now. In the left-hand-side you see a tree view (empty now) of your geometry definition and below it the configuration panel for selected elements. In the right there is a larger space reserved for the preview of your geometry. In the beginning all panels are empty as no geometry objects are created yet.
 
@@ -23,7 +23,7 @@ Geometry
 
    Simple edge-emitting gallium-arsenide diode modeled in :file:`tutorial1.xpl` file.
 
-We want to define a simple gallium arsenide edge-emitting diode, presented in Figure :ref:`Simple edge-emitting gallium-arsenide diode <fig-tutorial1-geometry>`. It can be modeled as a two-dimensional Cartesian structure, which is uniform in the longitudinal direction. Hence, you should start by creating 2D Cartesian geometry. Press ``Ctrl``\ +\ ``Shift``\ +\ ``=`` on the keyboard or click the |list-add| icon in the top left toolbar. Next, select ‘\ ``Cartesian2D``\’  from the drop-down menu. This way you have created a new geometry that have appeared in the left panel. Beneath you cat set the geometry properties. Set its length to 1000 µm (below *Implicit extrusion settings*) and under *Border settings* set the left border (left edit-box next to *Left/Right* label) to ``mirror``: as the structure has mirror symmetry in the transverse direction, it is sufficient to model only half of it and the left edge of the computational domain is the mirror. You should also name your geometry. In the *Basic settings* specify name as *main*.
+We want to define a simple gallium arsenide edge-emitting diode, presented in Figure :ref:`Simple edge-emitting gallium-arsenide diode <fig-tutorial1-geometry>`. It can be modeled as a two-dimensional Cartesian structure, which is uniform in the longitudinal direction. Hence, you should start by creating 2D Cartesian geometry. Press ``Ctrl``\ +\ ``Shift``\ +\ ``=`` on the keyboard or click the |list-add| icon in the top left toolbar. Next, select ‘\ ``Cartesian2D``\’  from the drop-down menu. This way you have created a new geometry that has appeared in the left panel. Beneath you can set the geometry properties. Set its length to 1000 µm (below *Implicit extrusion settings*) and under *Border settings* set the left border (left edit-box next to *Left/Right* label) to ``mirror``: as the structure has mirror symmetry in the transverse direction, it is sufficient to model only half of it and the left edge of the computational domain is the mirror. You should also name your geometry. In the *Basic settings* specify name as *main*.
 
 At this point it is important to say that PLaSK uses fixed units for all physical quantities and they are summarized in Appendix :ref:`sec-units`. For example all spatial dimensions must be given in micrometers, as this matches the typical dimensions of most photonic devices.
 
@@ -49,23 +49,23 @@ Now, we may want to add more geometry objects. You can do this the way described
 
    <cartesian2d axes="xy" left="mirror" length="1000" name="main">
      <stack>
-       <rectangle dx="1.5" dy="1.350" material="Al(0.3)GaAs:C=1e20"
+       <block dx="1.5" dy="1.350" material="Al(0.3)GaAs:C=1e20"
                   name="top-layer"/>
-       <rectangle dx="150" dy="0.150" material="Al(0.3)GaAs:C=1e20"/>
-       <rectangle dx="150" dy="0.150" material="GaAs"/>
-       <rectangle dx="150" dy="0.007" material="In(0.2)GaAs"
+       <block dx="150" dy="0.150" material="Al(0.3)GaAs:C=1e20"/>
+       <block dx="150" dy="0.150" material="GaAs"/>
+       <block dx="150" dy="0.007" material="In(0.2)GaAs"
                   role="active" name="junction"/>
-       <rectangle dx="150" dy="0.150" material="GaAs"/>
-       <rectangle dx="150" dy="1.500" material="Al(0.3)GaAs:Si=5e19"/>
-       <rectangle dx="150" dy="300" material="GaAs:Si=5e19" name="substrate"/>
+       <block dx="150" dy="0.150" material="GaAs"/>
+       <block dx="150" dy="1.500" material="Al(0.3)GaAs:Si=5e19"/>
+       <block dx="150" dy="300" material="GaAs:Si=5e19" name="substrate"/>
        <zero/>
-       <rectangle dx="1000" dy="1000" material="Cu"/>
+       <block dx="1000" dy="1000" material="Cu"/>
      </stack>
    </cartesian2d>
 
-Now switch back to graphical view (``F4`` again) and see how the geometry tree have changed: you have just created a stack of rectangular blocks. Their positions is determined automatically to form a compact left-aligned stack. As different layers have different widths, the empty space will be automatically filled with air to form a rectangular computational domain [#rect-mesh-skip-empty]_.
+Now switch back to graphical view (``F4`` again) and see how the geometry tree have changed: you have just created a stack of rectangular blocks. Their positions are determined automatically to form a compact left-aligned stack. As different layers have different widths, the empty space will be automatically filled with air to form a rectangular computational domain [#rect-mesh-skip-empty]_.
 
-Now click any block in the preview window. By doing so, you select a rectangle object. Examine its attributes in the bottom-left panel. For example in the section *Material* you have a combo-box, where you can select either a solid material or one gradually changing from bottom to top. In the text field next to it (or in the attribute ``material`` in XML) you specify information about the material of each block. As you have defined no custom material, the material parameters will be taken from default database (more on this in chapter :ref:`sec-Materials`). The value of this attribute contains the name of the material, composition of tertiary compounds and doping information. For example ``Al(0.3)GaAs:C=1e20`` means Al\ :sub:`0.3`\ Ga\ :sub:`0.7`\ As (missing amount of gallium is computed automatically) doped with carbon and dopant concentration 1×10\ :sup:`20` cm\ :sup:`-3` (doping concentration is always given in cm\ :sup:`-3`).
+Now click any block in the preview window. By doing so, you select a rectangle object. Examine its attributes in the bottom-left panel. For example in the section *Material* you have a combo-box, where you can select either a solid material or one gradually changing from bottom to top. In the text field next to it (or in the attribute ``material`` in XML) you specify information about the material of each block. As you have defined no custom material, the material parameters will be taken from default database (more on this in chapter :ref:`sec-materials`). The value of this attribute contains the name of the material, composition of tertiary compounds and doping information. For example ``Al(0.3)GaAs:C=1e20`` means Al\ :sub:`0.3`\ Ga\ :sub:`0.7`\ As (missing amount of gallium is computed automatically) doped with carbon and dopant concentration 1×10\ :sup:`20` cm\ :sup:`-3` (doping concentration is always given in cm\ :sup:`-3`).
 
 In the above listing, there is also a new tag :xml:tag:`<zero/> [in <stack2d>]`, visible as ``<set zero here>`` in the tree. It sets the stack coordinate system such way that that *y* = 0 at the top of the heat sink (by default, the stack coordinate system is set in a such way that *y* = 0 is at the bottom of the stack).
 
@@ -78,13 +78,13 @@ You might have also noticed another attribute ``role="active"`` in one of the bl
 Mesh definition
 ^^^^^^^^^^^^^^^
 
-Having the analyzed structure geometry defined, switch to the *Meshing* tab. Here you define computational meshes. Their types strongly depend on the solvers you are going to use. As we plan to perform thermo-electrical calculations, we will choose basic thermal solver ``thermal.Static2D`` and phenomenological electrical solver ``electrical.Shockley2D``. Details of this solvers are presented in chapter :ref:`sec-Solvers`. For now it is important that both of them require user-provided rectilinear mesh, so we must define a generator for such a mesh.
+Having the analyzed structure geometry defined, switch to the *Meshing* tab. Here you define computational meshes. Their types strongly depend on the solvers you are going to use. As we plan to perform thermo-electrical calculations, we will choose basic thermal solver ``thermal.Static2D`` and phenomenological electrical solver ``electrical.Shockley2D``. Details of this solvers are presented in chapter :ref:`sec-solvers`. For now it is important that both of them require user-provided rectilinear mesh, so we will define a generator for such a mesh.
 
-In PLaSK user-defined meshes can be specified in two ways. First of all, you can simple give the points of the mesh yourself, although such approach is cumbersome and usually does not result in optimal computational mesh. However, specifying own grid can be useful for creating plots of the computed fields, as it will be shown later in this tutorial. On the other hand, PLaSK offers *mesh generators*, which can create a mesh matching certain criteria and based on the structure geometry. They are the most convenient way to make a computational mesh.
+In PLaSK user-defined meshes can be specified in two ways. First of all, you can specify the points of the mesh yourself, although such approach is cumbersome and usually does not result in optimal computational mesh. However, specifying own grid can be useful for creating plots of the computed fields, as it will be shown later in this tutorial. On the other hand, PLaSK offers *mesh generators*, which can create a mesh matching certain criteria and based on the structure geometry. They are the most convenient way to make a computational mesh.
 
 For our purpose we will use simple, but surprisingly powerful generator of two-dimensional rectilinear mesh called *DivideGenerator*. It divides the structure along the edges of all geometrical objects and then subdivides such crude cells into smaller ones according to the user wish and additionally taking care that two adjacent mesh elements do not differ more than twice in a size along each dimension.
 
-To create the generator, click |list-add| icon in the left panel. Then, in the dialog fill-in the following values: *Kind*: ``Generator``, *Name*: ``default``, *Type*: ``Rectangular2D``, and *Method*: ``Divide``. This way, we have created a new generator. In the right panel its configuration appeared. Its details is described in chapter :ref:`sec-Meshes`. Now, we want it to divide each mesh  element by 2 along each axis (i. e. into four quarters) after ensuring that two adjacent cells do not differ more than twice in size. To to this, we must type ``2`` in both cells in the ‘*Post-refining divisions*’ row.
+To create the generator, click |list-add| icon in the left panel. Then, in the dialog fill-in the following values: *Kind*: ``Generator``, *Name*: ``default``, *Type*: ``Rectangular2D``, and *Method*: ``Divide``. This way, we have created a new generator. In the right panel its configuration appeared. Its details is described in chapter :ref:`sec-meshes`. Now, we want it to divide each mesh  element by 2 along each axis (i. e. into four quarters) after ensuring that two adjacent cells do not differ more than twice in size. To do this, we must type ``2`` in both cells in the ‘*Post-refining divisions*’ row.
 
 Again, by pressing ``F4`` we can see the resulting XML:
 
@@ -146,7 +146,7 @@ To define the connections, switch to the *Connects* tab. There is a simple table
    <connect in="electr.inTemperature" out="therm.outTemperature"/>
    <connect in="therm.inHeat" out="electr.outHeat"/>
 
-After switching back to the graphical editor, you can see both connections in the table form. Receiver specification is always *solver_name.inReceivedQuantity*, where *solver_name* is the name we have given the solver in the :xml:tag:`<solvers>` section. Similarly providers are named `solver_name.outProvidedQuantity`. Receivers and providers always have names prefixed in and out in order to easily distinguish them. The complete list of the providers and receives available in each solver is presented in chapter :ref:`sec-Solvers`.
+After switching back to the graphical editor, you can see both connections in the table form. Receiver specification is always *solver_name.inReceivedQuantity*, where *solver_name* is the name we have given the solver in the :xml:tag:`<solvers>` section. Similarly providers are named `solver_name.outProvidedQuantity`. Receivers and providers always have names prefixed in and out in order to easily distinguish them. The complete list of the providers and receives available in each solver is presented in chapter :ref:`sec-solvers`.
 
 After you have specified the above connections, bi-directional data exchange between the solvers will be done automatically and you need not worry about it during your calculations. If you want, you may connect a single provider with multiple receivers, however, not the opposite. Also, PLaSK will report an error if you try to connect providers and receivers of the incompatible type (e.g. ``inTemperature`` and ``outHeatDensity``).
 
@@ -190,7 +190,7 @@ This time we allow to run maximum 6 loop iterations of the electrical solver int
 
 ``therm.maxerr`` and ``electr.maxerr`` are default values of the convergence limits for the solvers (they can be adjuster either in the :xml:tag:`<solvers>` section or in the Python script). Hence, we repeat the loop until any of the returned errors is larger than the appropriate limit.
 
-Having whole written the input file (including script) so far I suggest you to save it and run the computations with PLaSK. It can be done either in a way described in section :ref:`sec-Running-plask` or directly from GUI. Just press ``F5`` and choose *Local Process* from the list in the top of the Launch dialog window. In the bottom of the dialog you will see what type of log messages should be printed. Make sure all options but ‘Debug’ are selected. Then click Ok button.
+Having whole written the input file (including script) so far I suggest you to save it and run the computations with PLaSK. It can be done either in a way described in section :ref:`sec-Running-PLaSK` or directly from GUI. Just press ``F5`` and choose *Local Process* from the list in the top of the Launch dialog window. In the bottom of the dialog you will see what type of log messages should be printed. Make sure all options but ‘Debug’ are selected. Then click Ok button.
 
 You should see a new panel in the bottom with a lot of logs, but no results. This is not strange as we did not give any instructions to output the results. However, take a look at the end of the logs:
 

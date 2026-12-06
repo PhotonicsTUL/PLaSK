@@ -2,13 +2,13 @@
 Using Materials in PLaSK
 ************************
 
-Physical properties of geometrical objects are defined by materials. During geometry definition, you assign a particular material or each object. In general, it should be a real material used in the modelled structure, however, it is not necessary. You can create your own material with any properties you want (see :ref:`sec-custom-materials`).
+Physical properties of geometrical objects are defined by materials. When defining a geometry, you assign a material to each physical object. Usually this represents a material used in the modelled device, but custom materials are also supported. You can create your own material with any properties you want (see :ref:`sec-custom-materials`).
 
 
 Getting Materials
 =================
 
-PLaSK provides a number of predefined materials. They are stored in the default material database. In GUI, you can simple select them from a list. In Python, you can create them using the :func:`plask.material.get` function. The function takes the name of the material as an argument and returns the material object. For example, to create a material object representing gallium arsenide, you can use the following code::
+PLaSK provides a number of predefined materials. They are stored in the default material database. In the GUI, you can select them from a list. In Python, you can create them using the :func:`plask.material.get` function. The function takes the name of the material as an argument and returns the material object. For example, to create a material object representing gallium arsenide, you can use the following code::
 
     geometry_object.material = plask.material.get('GaAs')
 
@@ -23,7 +23,7 @@ For custom materials, as explained in the sections on custom materials explorati
 
 Doping in materials can be specified by adding a doping specification after a colon (``:``). The specification is a string containing the doping element and doping concentration, separated by an equal sign. For example, ``GaAs:Si=1e18`` denotes a GaAs material doped with silicon to a concentration of 1×10\ :sup:`18` cm\ :sup:`-3`. It is worth noting that the doping specification can be omitted; in such cases, the material is considered undoped. For example, ``GaAs`` represents an undoped GaAs material.
 
-In any case, the used material name, including doping must either exist in PLasK database or must be defined as a custom material. Otherwise, an error will be raised if you try to use it. For example ``GaAs:Si=1e18`` will be recognized as gallium arsenide doped with silicon to a concentration of 1×10\ :sup:`18` cm\ :sup:`-3`, but ``GaAs:N=1e18`` will raise an error, because GaAs doped with nitride is not defined in PLaSK database. However, you may define it on your own (see :ref:`sec-custom-materials`) and then use it.
+In any case, the specified material, including its doping, must either exist in the PLaSK database or must be defined as a custom material. Otherwise, an error will be raised if you try to use it. For example ``GaAs:Si=1e18`` will be recognized as gallium arsenide doped with silicon to a concentration of 1×10\ :sup:`18` cm\ :sup:`-3`, but ``GaAs:N=1e18`` will raise an error, because that nitrogen-doped GaAs variant is not defined in PLaSK database. However, you may define it on your own (see :ref:`sec-custom-materials`) and then use it.
 
 Materials with modified properties
 ----------------------------------
@@ -103,7 +103,7 @@ Materials are Python objects of class :class:`plask.material.Material`. They hav
 |``lattC``         |``T``, ``x``                     |Å                |Lattice constant                                           |
 +------------------+---------------------------------+-----------------+-----------------------------------------------------------+
 |``Me``            |``T``, ``e``, ``point``          |*m*\ :sub:`0`    |Electron effective mass                                    |
-|                  |                                 |                 |in in-plane (lateral) and cross-plane (vertical) direction |
+|                  |                                 |                 |in the in-plane (lateral) and cross-plane (vertical) direction |
 +------------------+---------------------------------+-----------------+-----------------------------------------------------------+
 |``Mh``            |``T``, ``e``                     |*m*\ :sub:`0`    |Hole effective mass                                        |
 |                  |                                 |                 |in in-plane (lateral) and cross-plane (vertical) direction |
@@ -114,7 +114,7 @@ Materials are Python objects of class :class:`plask.material.Material`. They hav
 |``Mhl``           |``T``, ``e``                     |*m*\ :sub:`0`    |Light hole effective mass                                  |
 |                  |                                 |                 |in in-plane (lateral) and cross-plane (vertical) direction |
 +------------------+---------------------------------+-----------------+-----------------------------------------------------------+
-|``mob``           |``T``                            |cm\ :sup:`2`/(Vs)|Majority carriers mobilit                                  |
+|``mob``           |``T``                            |cm\ :sup:`2`/(Vs)|Majority-carrier mobility                                  |
 |                  |                                 |                 |in in-plane (lateral) and cross-plane (vertical) direction |
 +------------------+---------------------------------+-----------------+-----------------------------------------------------------+
 |``mobe``          |``T``                            |cm\ :sup:`2`/(Vs)|Electron mobility                                          |
@@ -127,7 +127,7 @@ Materials are Python objects of class :class:`plask.material.Material`. They hav
 +------------------+---------------------------------+-----------------+-----------------------------------------------------------+
 |``Na``            |                                 |cm\ :sup:`-3`    |Acceptor concentration                                     |
 +------------------+---------------------------------+-----------------+-----------------------------------------------------------+
-|``Nc``            |``T``, ``e``, ``point            |cm\ :sup:`-3`    |Effective density of states in the conduction band         |
+|``Nc``            |``T``, ``e``, ``point``          |cm\ :sup:`-3`    |Effective density of states in the conduction band         |
 +------------------+---------------------------------+-----------------+-----------------------------------------------------------+
 |``Nd``            |                                 |cm\ :sup:`-3`    |Donor concentration                                        |
 +------------------+---------------------------------+-----------------+-----------------------------------------------------------+
