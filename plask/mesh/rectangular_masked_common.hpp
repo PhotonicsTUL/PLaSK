@@ -14,6 +14,8 @@
 #ifndef PLASK__RECTANGULAR_MASKED_COMMON_H
 #define PLASK__RECTANGULAR_MASKED_COMMON_H
 
+#include <atomic>
+
 #include <functional>
 
 #include "rectangular.hpp"
@@ -58,7 +60,7 @@ struct RectangularMaskedMeshBase: public RectangularMeshBase<DIM> {
         void improveUp(std::size_t i) { if (i > up) up = i; }
     };
     typedef BoundaryIndexForAxis BoundaryIndex[DIM];
-    BoundaryIndex boundaryIndex;
+    BoundaryIndex boundaryIndex{};
 
     /**
      * Used by interpolation.
@@ -475,11 +477,23 @@ struct RectangularMaskedMeshBase: public RectangularMeshBase<DIM> {
     /// Only one thread can calculate elementSet or boundaryIndex
     DontCopyThisField<boost::mutex> writeMutex;
 
-    /// Whether elementSet is initialized (default for most constructors).
-    bool elementSetInitialized = true;
+    // Keep meshes copyable while publishing caches to readers that use the lock-free path.
+    class CacheReady {
+        std::atomic<bool> ready;
 
-    /// Whether boundatyIndex is initialized.
-    bool boundaryIndexInitialized;
+      public:
+        CacheReady(bool value) : ready(value) {}
+        CacheReady(const CacheReady& other) : ready(bool(other)) {}
+        CacheReady& operator=(const CacheReady& other) { return *this = bool(other); }
+        CacheReady& operator=(bool value) {
+            ready.store(value, std::memory_order_release);
+            return *this;
+        }
+        explicit operator bool() const { return ready.load(std::memory_order_acquire); }
+    };
+
+    CacheReady elementSetInitialized{true};
+    CacheReady boundaryIndexInitialized{false};
 
   private:
 
