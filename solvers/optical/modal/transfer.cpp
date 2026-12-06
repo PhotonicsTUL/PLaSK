@@ -30,10 +30,13 @@ Transfer::Transfer(ModalBase* solver, Expansion& expansion)
     temp = cmatrix(N, N);
 
     // ...and eigenvalues determination
-    evals = aligned_new_array<dcomplex>(N0);
-    rwrk = aligned_new_array<double>(2 * N0);
+    aligned_unique_ptr<dcomplex[]> eigenvalues(aligned_new_array<dcomplex>(N0));
+    aligned_unique_ptr<double[]> real_workspace(aligned_new_array<double>(2 * N0));
     lwrk = max(std::size_t(2 * N0), N0 * N0);
-    wrk = aligned_new_array<dcomplex>(lwrk);
+    aligned_unique_ptr<dcomplex[]> complex_workspace(aligned_new_array<dcomplex>(lwrk));
+    evals = eigenvalues.release();
+    rwrk = real_workspace.release();
+    wrk = complex_workspace.release();
 
     // Nothing found so far
     fields_determined = DETERMINED_NOTHING;
