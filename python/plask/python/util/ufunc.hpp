@@ -14,6 +14,8 @@
 #ifndef PLASK__PYTHON__UFUNC_H
 #define PLASK__PYTHON__UFUNC_H
 
+#include <memory>
+
 #include "../numpy.hpp"
 
 namespace plask { namespace python {
@@ -26,23 +28,23 @@ template <typename OT, typename IT = OT, typename F> py::object UFUNC(F f, py::o
     } catch (py::error_already_set&) {
         PyErr_Clear();
 
-        PyArrayObject* inarr = (PyArrayObject*)PyArray_FROM_OT(input.ptr(), detail::typenum<IT>());
-
-        if (inarr == NULL || PyArray_TYPE(inarr) != detail::typenum<IT>()) {
-            Py_XDECREF(inarr);
+        PyHandle<PyArrayObject> inarr(reinterpret_cast<PyArrayObject*>(PyArray_FROM_OT(input.ptr(), detail::typenum<IT>())));
+        if (!inarr || PyArray_TYPE(inarr) != detail::typenum<IT>())
             throw TypeError("cannot convert input array to required type");
-        }
 
-        PyArrayObject* op[2] = {inarr, NULL};
-        PyArrayObject* ret;
+        PyArrayObject* op[2] = {inarr, nullptr};
         npy_uint32 flags = NPY_ITER_EXTERNAL_LOOP;
         npy_uint32 op_flags[2] = {NPY_ITER_READONLY, NPY_ITER_WRITEONLY | NPY_ITER_ALLOCATE};
-        PyArray_Descr* op_dtypes[2] = {NULL, PyArray_DescrFromType(detail::typenum<OT>())};
-        NpyIter* iter = NpyIter_MultiNew(2, op, flags, NPY_KEEPORDER, NPY_NO_CASTING, op_flags, op_dtypes);
-        if (iter == NULL) {
-            throw CriticalException("error in array iteration");
-        }
-        NpyIter_IterNextFunc* iternext = NpyIter_GetIterNext(iter, NULL);
+        PyHandle<PyArray_Descr> out_dtype(PyArray_DescrFromType(detail::typenum<OT>()));
+        if (!out_dtype) py::throw_error_already_set();
+        PyArray_Descr* op_dtypes[2] = {nullptr, out_dtype};
+        std::unique_ptr<NpyIter, int (*)(NpyIter*)> iteration(
+            NpyIter_MultiNew(2, op, flags, NPY_KEEPORDER, NPY_NO_CASTING, op_flags, op_dtypes),
+            NpyIter_Deallocate);
+        if (!iteration) py::throw_error_already_set();
+        NpyIter* iter = iteration.get();
+        NpyIter_IterNextFunc* iternext = NpyIter_GetIterNext(iter, nullptr);
+        if (!iternext) py::throw_error_already_set();
         npy_intp innerstride = NpyIter_GetInnerStrideArray(iter)[0];
 #if NPY_API_VERSION >= 0x00000012
         npy_intp itemsize = PyDataType_ELSIZE(op_dtypes[1]);
@@ -66,16 +68,11 @@ template <typename OT, typename IT = OT, typename F> py::object UFUNC(F f, py::o
                 }
             }
         } while (iternext(iter));
-        ret = NpyIter_GetOperandArray(iter)[1];
-        Py_INCREF(ret);
-        if (NpyIter_Deallocate(iter) != NPY_SUCCEED) {
-            Py_DECREF(ret);
-            Py_DECREF(inarr);
-            throw CriticalException("error in array iteration");
-        }
-        Py_DECREF(inarr);
-        return py::object(py::handle<>((PyObject*)ret));
-        ;
+        auto* output = reinterpret_cast<PyObject*>(NpyIter_GetOperandArray(iter)[1]);
+        py::object result(py::handle<>(py::borrowed(output)));
+        if (NpyIter_Deallocate(iteration.release()) != NPY_SUCCEED)
+            py::throw_error_already_set();
+        return result;
     }
     return py::object();
 }
@@ -87,23 +84,23 @@ py::object PARALLEL_UFUNC(F f, py::object input, const char* name, const char* a
     } catch (py::error_already_set&) {
         PyErr_Clear();
 
-        PyArrayObject* inarr = (PyArrayObject*)PyArray_FROM_OT(input.ptr(), detail::typenum<IT>());
-
-        if (inarr == NULL || PyArray_TYPE(inarr) != detail::typenum<IT>()) {
-            Py_XDECREF(inarr);
+        PyHandle<PyArrayObject> inarr(reinterpret_cast<PyArrayObject*>(PyArray_FROM_OT(input.ptr(), detail::typenum<IT>())));
+        if (!inarr || PyArray_TYPE(inarr) != detail::typenum<IT>())
             throw TypeError("cannot convert input array to required type");
-        }
 
-        PyArrayObject* op[2] = {inarr, NULL};
-        PyArrayObject* ret;
+        PyArrayObject* op[2] = {inarr, nullptr};
         npy_uint32 flags = NPY_ITER_EXTERNAL_LOOP;
         npy_uint32 op_flags[2] = {NPY_ITER_READONLY, NPY_ITER_WRITEONLY | NPY_ITER_ALLOCATE};
-        PyArray_Descr* op_dtypes[2] = {NULL, PyArray_DescrFromType(detail::typenum<OT>())};
-        NpyIter* iter = NpyIter_MultiNew(2, op, flags, NPY_KEEPORDER, NPY_NO_CASTING, op_flags, op_dtypes);
-        if (iter == NULL) {
-            throw CriticalException("error in array iteration");
-        }
-        NpyIter_IterNextFunc* iternext = NpyIter_GetIterNext(iter, NULL);
+        PyHandle<PyArray_Descr> out_dtype(PyArray_DescrFromType(detail::typenum<OT>()));
+        if (!out_dtype) py::throw_error_already_set();
+        PyArray_Descr* op_dtypes[2] = {nullptr, out_dtype};
+        std::unique_ptr<NpyIter, int (*)(NpyIter*)> iteration(
+            NpyIter_MultiNew(2, op, flags, NPY_KEEPORDER, NPY_NO_CASTING, op_flags, op_dtypes),
+            NpyIter_Deallocate);
+        if (!iteration) py::throw_error_already_set();
+        NpyIter* iter = iteration.get();
+        NpyIter_IterNextFunc* iternext = NpyIter_GetIterNext(iter, nullptr);
+        if (!iternext) py::throw_error_already_set();
         npy_intp innerstride = NpyIter_GetInnerStrideArray(iter)[0];
 #if NPY_API_VERSION >= 0x00000012
         npy_intp itemsize = PyDataType_ELSIZE(op_dtypes[1]);
@@ -154,20 +151,12 @@ py::object PARALLEL_UFUNC(F f, py::object input, const char* name, const char* a
 #    pragma omp taskwait
 #endif
         }
-        if (error) {
-            Py_XDECREF(inarr);
-            std::rethrow_exception(error);
-        }
-        ret = NpyIter_GetOperandArray(iter)[1];
-        Py_INCREF(ret);
-        if (NpyIter_Deallocate(iter) != NPY_SUCCEED) {
-            Py_DECREF(ret);
-            Py_DECREF(inarr);
-            throw CriticalException("error in array iteration");
-        }
-        Py_DECREF(inarr);
-        return py::object(py::handle<>((PyObject*)ret));
-        ;
+        if (error) std::rethrow_exception(error);
+        auto* output = reinterpret_cast<PyObject*>(NpyIter_GetOperandArray(iter)[1]);
+        py::object result(py::handle<>(py::borrowed(output)));
+        if (NpyIter_Deallocate(iteration.release()) != NPY_SUCCEED)
+            py::throw_error_already_set();
+        return result;
     }
     return py::object();
 }
