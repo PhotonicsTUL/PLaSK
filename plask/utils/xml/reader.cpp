@@ -146,7 +146,6 @@ XMLReader::XMLReader(FILE* file):
     initParser();
 }
 
-#if (__cplusplus >= 201103L) || defined(__GXX_EXPERIMENTAL_CXX0X__)
 XMLReader::XMLReader(XMLReader &&to_move)
     : source(std::move(to_move.source)),
       states(std::move(to_move.states)),
@@ -165,7 +164,6 @@ XMLReader &XMLReader::operator=(XMLReader &&to_move)
     swap(to_move);
     return *this;
 }
-#endif
 
 XMLReader::~XMLReader() {
     XML_ParserFree(this->parser);

@@ -529,7 +529,6 @@ private:
      */
     //XMLReader(std::istream& input);
 
-#if (__cplusplus >= 201103L) || defined(__GXX_EXPERIMENTAL_CXX0X__)
     /**
      * Move constructor.
      * @param to_move object to move from, should not be used but only deleted after move
@@ -546,12 +545,6 @@ private:
     /// Disallow copying of reader.
     XMLReader(const XMLReader& to_copy) = delete;
     XMLReader& operator=(const XMLReader& to_copy) = delete;
-#else
-  private:
-    XMLReader(const XMLReader&) {}
-    XMLReader& operator=(const XMLReader&) { return *this; }
-  public:
-#endif
 
     /// Delete source and XML parser.
     ~XMLReader();
