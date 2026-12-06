@@ -3,7 +3,7 @@ name: Notify Buildbot
 on:
   push:
     branches:
-      - main
+      - '**'
 
 permissions:
   contents: read
